@@ -1,0 +1,47 @@
+sequenceDiagram
+    autonumber
+    actor L as Librarian
+    participant CLI
+    participant LS as LoanService
+    participant FS as FineService
+    participant MR as MemberRepository
+    participant LR as LoanRepository
+    participant CR as CopyRepository
+    participant RR as ReservationRepository
+    participant CK as Clock
+    L->>CLI: borrow member_id barcode
+    CLI->>LS: borrow(member_id, barcode)
+    LS->>MR: get(member_id)
+    MR-->>LS: member
+    Note over LS,FS: Check Eligibility (included use case)
+    LS->>FS: unpaid_total(member_id)
+    FS-->>LS: total
+    alt total is 5.00 or more (BR-06)
+        LS-->>CLI: error FinesBlockBorrowing
+        CLI-->>L: Borrowing blocked, unpaid fines shown
+    else total is below 5.00
+        LS->>LR: count_active(member_id)
+        LR-->>LS: n
+        alt n is 5 or more (BR-02)
+            LS-->>CLI: error LoanLimitReached
+            CLI-->>L: Loan limit of 5 reached
+        else n is below 5
+            LS->>CR: get_by_barcode(barcode)
+            CR-->>LS: copy
+            alt copy is AVAILABLE or HELD for this member
+                LS->>CK: today()
+                CK-->>LS: date
+                LS->>LR: add(loan, due date is today plus 14 days)
+                LS->>CR: save(copy with status ON_LOAN)
+                opt copy was HELD for this member
+                    LS->>RR: save(reservation with status FULFILLED)
+                end
+                LS-->>CLI: loan
+                CLI-->>L: Loan created, due date shown
+            else copy not borrowable
+                LS-->>CLI: error CopyNotAvailable
+                CLI-->>L: Copy is not available
+            end
+        end
+    end
+    Note over LS,CR: Member-not-found and copy-not-found errors follow the same pattern and are omitted here.

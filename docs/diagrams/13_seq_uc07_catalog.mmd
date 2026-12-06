@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor L as Librarian
+    participant CLI
+    participant CS as CatalogService
+    participant TR as TitleRepository
+    participant CR as CopyRepository
+    L->>CLI: add-title isbn name author copies
+    CLI->>CS: add_title(isbn, name, author, copies)
+    alt copies below 1 or fields empty
+        CS-->>CLI: error InvalidTitleData
+        CLI-->>L: Rejected, explains the invalid field
+    else data valid
+        CS->>TR: find_by_isbn(isbn)
+        TR-->>CS: title or none
+        alt isbn already exists
+            CS-->>CLI: error DuplicateIsbn
+            CLI-->>L: Rejected, ISBN already in catalog
+        else isbn is new
+            CS->>TR: add(title)
+            TR-->>CS: title with title_id
+            loop once for each requested copy
+                CS->>CR: add(copy with new barcode and status AVAILABLE)
+            end
+            CS-->>CLI: title and barcodes
+            CLI-->>L: Title added, barcodes shown
+        end
+    end

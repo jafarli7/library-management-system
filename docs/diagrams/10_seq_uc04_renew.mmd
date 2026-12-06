@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor M as Member
+    participant CLI
+    participant LS as LoanService
+    participant LR as LoanRepository
+    participant RR as ReservationRepository
+    participant CK as Clock
+    M->>CLI: renew member_id loan_id
+    CLI->>LS: renew(member_id, loan_id)
+    LS->>LR: get(loan_id)
+    LR-->>LS: loan
+    LS->>CK: today()
+    CK-->>LS: date
+    LS->>RR: active_for_title(title_id)
+    RR-->>LS: reservations
+    alt loan not found, not owned by member, or not ACTIVE
+        LS-->>CLI: error LoanNotRenewable
+        CLI-->>M: Loan cannot be renewed
+    else loan is overdue (BR-04)
+        LS-->>CLI: error LoanOverdue
+        CLI-->>M: Overdue loans must be returned
+    else renewal count is 2 (BR-03)
+        LS-->>CLI: error RenewalLimitReached
+        CLI-->>M: Maximum of 2 renewals reached
+    else title has an active reservation (BR-04)
+        LS-->>CLI: error TitleReserved
+        CLI-->>M: Title is reserved by another member
+    else renewal allowed
+        LS->>LR: save(loan, due date plus 14 days, renewal count plus 1)
+        LS-->>CLI: loan
+        CLI-->>M: New due date shown
+    end

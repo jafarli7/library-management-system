@@ -1,0 +1,45 @@
+flowchart TB
+    subgraph PRES[Presentation layer]
+        CLI[CLI: command parsing and output]
+    end
+    subgraph APP[Application layer]
+        MS[MemberService]
+        CS[CatalogService]
+        LS[LoanService]
+        RS[ReservationService]
+        FS[FineService]
+    end
+    subgraph DOM[Domain layer]
+        ENT[Entities: Member, Title, Copy, Loan, Reservation, Fine]
+        RUL[Rules: business rule values]
+        POL[FinePolicy strategy]
+        PORTS[Ports: repository, Clock and Notifier interfaces]
+    end
+    subgraph INF[Infrastructure layer]
+        SQL[SqliteRepositories]
+        CLK[SystemClock]
+        NOT[ConsoleNotifier]
+    end
+    DB[(SQLite database file)]
+    CLI --> MS
+    CLI --> CS
+    CLI --> LS
+    CLI --> RS
+    CLI --> FS
+    MS --> ENT
+    CS --> ENT
+    LS --> ENT
+    RS --> ENT
+    FS --> ENT
+    LS --> RUL
+    RS --> RUL
+    FS --> POL
+    MS --> PORTS
+    CS --> PORTS
+    LS --> PORTS
+    RS --> PORTS
+    FS --> PORTS
+    SQL -. implements .-> PORTS
+    CLK -. implements .-> PORTS
+    NOT -. implements .-> PORTS
+    SQL --> DB

@@ -1,0 +1,25 @@
+flowchart LR
+    L[Librarian]
+    M[Member]
+    subgraph SYS[Library Management System]
+        UC1([UC-01 Register Member])
+        UC2([UC-02 Borrow Book])
+        UC3([UC-03 Return Book])
+        UC4([UC-04 Renew Loan])
+        UC5([UC-05 Reserve Title])
+        UC6([UC-06 Pay Fine])
+        UC7([UC-07 Manage Catalog])
+        UC8([Check Eligibility])
+        UC9([Calculate Fine])
+    end
+    L --- UC1
+    L --- UC2
+    L --- UC3
+    L --- UC6
+    L --- UC7
+    M --- UC4
+    M --- UC5
+    UC2 -. include .-> UC8
+    UC3 -. include .-> UC9
+    classDef actor fill:#eef2ff,stroke:#334,stroke-width:2px
+    class L,M actor

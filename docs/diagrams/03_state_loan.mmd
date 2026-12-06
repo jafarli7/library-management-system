@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Active : borrow (FR-04)
+    Active --> Active : renew, fewer than 2 renewals and no reservation (FR-06)
+    Active --> Overdue : due date passes, derived from dates (FR-10)
+    Active --> Returned : return (FR-05)
+    Overdue --> Returned : return, fine charged (FR-05, FR-10)
+    Active --> Lost : declared lost (FR-12)
+    Overdue --> Lost : declared lost (FR-12)
+    Returned --> [*]
+    Lost --> [*]

@@ -1,0 +1,201 @@
+classDiagram
+    direction LR
+    class CLI {
+        +main()
+        +run_command(args)
+    }
+    class MemberService {
+        -members MemberRepository
+        +register(name, email) Member
+    }
+    class CatalogService {
+        -titles TitleRepository
+        -copies CopyRepository
+        +add_title(isbn, name, author, copies) Title
+        +search(text) list
+        +mark_lost(barcode)
+    }
+    class LoanService {
+        -loans LoanRepository
+        -copies CopyRepository
+        -reservations ReservationRepository
+        -fines FineService
+        -rules Rules
+        -clock Clock
+        -notifier Notifier
+        +borrow(member_id, barcode) Loan
+        +return_copy(barcode) Loan
+        +renew(member_id, loan_id) Loan
+    }
+    class ReservationService {
+        -reservations ReservationRepository
+        -rules Rules
+        +reserve(member_id, isbn) Reservation
+        +cancel(member_id, reservation_id)
+    }
+    class FineService {
+        -fines FineRepository
+        -policy FinePolicy
+        -clock Clock
+        +charge(loan, days_overdue) Fine
+        +pay(fine_id) Fine
+        +unpaid_total(member_id) Decimal
+    }
+    class Member {
+        +int member_id
+        +str name
+        +str email
+        +str status
+    }
+    class Title {
+        +int title_id
+        +str isbn
+        +str name
+        +str author
+    }
+    class Copy {
+        +int copy_id
+        +str barcode
+        +int title_id
+        +str status
+        +is_available() bool
+    }
+    class Loan {
+        +int loan_id
+        +int member_id
+        +int copy_id
+        +date loan_date
+        +date due_date
+        +date return_date
+        +int renewal_count
+        +str status
+        +is_overdue(today) bool
+        +days_overdue(today) int
+        +extend(days)
+    }
+    class Reservation {
+        +int reservation_id
+        +int member_id
+        +int title_id
+        +int held_copy_id
+        +datetime reserved_at
+        +str status
+        +mark_ready(copy_id)
+    }
+    class Fine {
+        +int fine_id
+        +int loan_id
+        +Decimal amount
+        +str status
+        +mark_paid(paid_on)
+    }
+    class Rules {
+        +int loan_days
+        +int max_loans
+        +int max_renewals
+        +int renewal_days
+        +Decimal fine_per_day
+        +Decimal fine_block_limit
+    }
+    class FinePolicy {
+        <<interface>>
+        +calculate(days_overdue) Decimal
+    }
+    class FlatRateFinePolicy {
+        -rate Decimal
+        +calculate(days_overdue) Decimal
+    }
+    class Clock {
+        <<interface>>
+        +today() date
+    }
+    class SystemClock {
+        +today() date
+    }
+    class Notifier {
+        <<interface>>
+        +hold_ready(member_id, title_name)
+    }
+    class ConsoleNotifier {
+        +hold_ready(member_id, title_name)
+    }
+    class LoanRepository {
+        <<interface>>
+        +add(loan)
+        +get(loan_id) Loan
+        +find_active_by_copy(copy_id) Loan
+        +count_active(member_id) int
+        +has_active_for_title(member_id, title_id) bool
+        +save(loan)
+    }
+    class CopyRepository {
+        <<interface>>
+        +add(copy)
+        +get_by_barcode(barcode) Copy
+        +count_available(title_id) int
+        +save(copy)
+    }
+    class ReservationRepository {
+        <<interface>>
+        +add(reservation)
+        +first_waiting(title_id) Reservation
+        +active_for_title(title_id) list
+        +save(reservation)
+    }
+    class FineRepository {
+        <<interface>>
+        +add(fine)
+        +get(fine_id) Fine
+        +unpaid_for_member(member_id) list
+        +save(fine)
+    }
+    class MemberRepository {
+        <<interface>>
+        +add(member)
+        +get(member_id) Member
+        +find_by_email(email) Member
+    }
+    class TitleRepository {
+        <<interface>>
+        +add(title)
+        +find_by_isbn(isbn) Title
+        +search(text) list
+    }
+    class SqliteRepositories {
+        -connection
+    }
+    CLI --> MemberService
+    CLI --> CatalogService
+    CLI --> LoanService
+    CLI --> ReservationService
+    CLI --> FineService
+    LoanService --> FineService
+    LoanService --> LoanRepository
+    LoanService --> CopyRepository
+    LoanService --> ReservationRepository
+    LoanService --> Clock
+    LoanService --> Notifier
+    ReservationService --> ReservationRepository
+    ReservationService --> CopyRepository
+    ReservationService --> LoanRepository
+    FineService --> FineRepository
+    FineService --> FinePolicy
+    FineService --> Clock
+    MemberService --> MemberRepository
+    CatalogService --> TitleRepository
+    CatalogService --> CopyRepository
+    FlatRateFinePolicy ..|> FinePolicy
+    SystemClock ..|> Clock
+    ConsoleNotifier ..|> Notifier
+    SqliteRepositories ..|> LoanRepository
+    Title "1" --> "1..*" Copy
+    Member "1" --> "0..*" Loan
+    Copy "1" --> "0..*" Loan
+    Loan "1" --> "0..1" Fine
+    Member "1" --> "0..*" Reservation
+    Title "1" --> "0..*" Reservation
+    note for FinePolicy "Pattern: Strategy. Change request CR-01 adds a capped policy without changing FineService."
+    note for LoanRepository "Pattern: Repository. Services depend on interfaces, tests use in-memory fakes."
+    note for Clock "Pattern: Dependency Injection. Tests inject a fixed clock stub."
+    note for Notifier "Pattern: Dependency Injection. Tests inject a mock to verify calls."
+    note for SqliteRepositories "Implements all six repository interfaces (Member, Title, Copy, Loan, Reservation, Fine)."

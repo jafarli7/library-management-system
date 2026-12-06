@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor L as Librarian
+    participant CLI
+    participant FS as FineService
+    participant FR as FineRepository
+    participant CK as Clock
+    L->>CLI: pay fine_id
+    CLI->>FS: pay(fine_id)
+    FS->>FR: get(fine_id)
+    FR-->>FS: fine or none
+    alt fine not found
+        FS-->>CLI: error FineNotFound
+        CLI-->>L: Unknown fine
+    else fine already PAID
+        FS-->>CLI: error AlreadyPaid
+        CLI-->>L: Fine was already paid
+    else fine is UNPAID
+        FS->>CK: today()
+        CK-->>FS: date
+        FS->>FR: save(fine with status PAID and paid_on)
+        FS-->>CLI: fine
+        CLI-->>L: Payment recorded
+    end

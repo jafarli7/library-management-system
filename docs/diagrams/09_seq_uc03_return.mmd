@@ -1,0 +1,44 @@
+sequenceDiagram
+    autonumber
+    actor L as Librarian
+    participant CLI
+    participant LS as LoanService
+    participant FS as FineService
+    participant FP as FinePolicy
+    participant LR as LoanRepository
+    participant CR as CopyRepository
+    participant RR as ReservationRepository
+    participant NT as Notifier
+    participant CK as Clock
+    L->>CLI: return barcode
+    CLI->>LS: return_copy(barcode)
+    LS->>CR: get_by_barcode(barcode)
+    CR-->>LS: copy
+    LS->>LR: find_active_by_copy(copy_id)
+    LR-->>LS: loan or none
+    alt no active loan for this copy
+        LS-->>CLI: error NoActiveLoan
+        CLI-->>L: Nothing to return for this barcode
+    else active loan found
+        LS->>CK: today()
+        CK-->>LS: date
+        LS->>LR: save(loan with status RETURNED)
+        opt days overdue is greater than 0
+            Note over LS,FP: Calculate Fine (included use case)
+            LS->>FS: charge(loan, days_overdue)
+            FS->>FP: calculate(days_overdue)
+            FP-->>FS: amount
+            FS-->>LS: fine with status UNPAID
+        end
+        LS->>RR: first_waiting(title_id)
+        RR-->>LS: reservation or none
+        alt a reservation is waiting
+            LS->>CR: save(copy with status HELD)
+            LS->>RR: save(reservation READY with held copy)
+            LS->>NT: hold_ready(member_id, title_name)
+        else queue is empty
+            LS->>CR: save(copy with status AVAILABLE)
+        end
+        LS-->>CLI: loan and optional fine
+        CLI-->>L: Return recorded, fine and hold shown if any
+    end

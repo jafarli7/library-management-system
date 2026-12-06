@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor L as Librarian
+    participant CLI
+    participant MS as MemberService
+    participant MR as MemberRepository
+    L->>CLI: register name email
+    CLI->>MS: register(name, email)
+    alt name empty or email invalid
+        MS-->>CLI: error InvalidMemberData
+        CLI-->>L: Rejected, explains the invalid field
+    else data valid
+        MS->>MR: find_by_email(email)
+        MR-->>MS: result
+        alt email already used
+            MS-->>CLI: error DuplicateEmail
+            CLI-->>L: Rejected, email already registered
+        else email is new
+            MS->>MR: add(member with status ACTIVE)
+            MR-->>MS: member with new member_id
+            MS-->>CLI: member
+            CLI-->>L: Member registered, ID shown
+        end
+    end

@@ -1,0 +1,40 @@
+classDiagram
+    direction LR
+    class Member {
+        name
+        email
+        status
+    }
+    class Title {
+        isbn
+        name
+        author
+    }
+    class Copy {
+        barcode
+        status
+    }
+    class Loan {
+        loan date
+        due date
+        return date
+        renewal count
+        status
+    }
+    class Reservation {
+        reserved at
+        status
+    }
+    class Fine {
+        amount
+        status
+        created on
+        paid on
+    }
+    Title "1" --> "1..*" Copy : has
+    Member "1" --> "0..*" Loan : borrows
+    Copy "1" --> "0..*" Loan : lent in
+    Member "1" --> "0..*" Reservation : places
+    Title "1" --> "0..*" Reservation : reserved for
+    Reservation "0..*" --> "0..1" Copy : holds
+    Loan "1" --> "0..1" Fine : may incur

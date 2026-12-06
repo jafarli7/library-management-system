@@ -1,0 +1,53 @@
+erDiagram
+    MEMBER ||--o{ LOAN : borrows
+    COPY ||--o{ LOAN : "lent in"
+    TITLE ||--|{ COPY : has
+    MEMBER ||--o{ RESERVATION : places
+    TITLE ||--o{ RESERVATION : "reserved for"
+    COPY |o--o{ RESERVATION : "held for"
+    LOAN ||--o| FINE : "may incur"
+    MEMBER {
+        integer member_id PK
+        varchar(100) name
+        varchar(100) email UK
+        varchar(10) status
+        date registered_on
+    }
+    TITLE {
+        integer title_id PK
+        varchar(20) isbn UK
+        varchar(200) name
+        varchar(100) author
+    }
+    COPY {
+        integer copy_id PK
+        varchar(20) barcode UK
+        integer title_id FK
+        varchar(10) status
+    }
+    LOAN {
+        integer loan_id PK
+        integer member_id FK
+        integer copy_id FK
+        date loan_date
+        date due_date
+        date return_date "null until returned"
+        integer renewal_count
+        varchar(10) status
+    }
+    RESERVATION {
+        integer reservation_id PK
+        integer member_id FK
+        integer title_id FK
+        integer held_copy_id FK "null until ready"
+        datetime reserved_at
+        varchar(10) status
+    }
+    FINE {
+        integer fine_id PK
+        integer loan_id FK, UK
+        decimal amount
+        varchar(10) status
+        date created_on
+        date paid_on "null until paid"
+    }

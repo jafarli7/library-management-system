@@ -1,0 +1,39 @@
+erDiagram
+    MEMBER ||--o{ LOAN : borrows
+    COPY ||--o{ LOAN : "lent in"
+    TITLE ||--|{ COPY : has
+    MEMBER ||--o{ RESERVATION : places
+    TITLE ||--o{ RESERVATION : "reserved for"
+    COPY |o--o{ RESERVATION : "held for"
+    LOAN ||--o| FINE : "may incur"
+    MEMBER {
+        text name
+        text email
+        text status
+    }
+    TITLE {
+        text isbn
+        text name
+        text author
+    }
+    COPY {
+        text barcode
+        text status
+    }
+    LOAN {
+        date loan_date
+        date due_date
+        date return_date
+        number renewal_count
+        text status
+    }
+    RESERVATION {
+        datetime reserved_at
+        text status
+    }
+    FINE {
+        money amount
+        text status
+        date created_on
+        date paid_on
+    }
