@@ -4,7 +4,7 @@ import sys
 from library.errors import LibraryError
 from library.infra.sqlite import SqliteRepositories
 from library.infra.system import ConsoleNotifier, SystemClock
-from library.policies import FlatRateFinePolicy
+from library.policies import CappedFinePolicy
 from library.rules import Rules
 from library.services.catalog import CatalogService
 from library.services.fine import FineService
@@ -23,7 +23,7 @@ class CLI:
     def _build_services(self, repos: SqliteRepositories):
         members = MemberService(repos.members, self._clock)
         catalog = CatalogService(repos.titles, repos.copies)
-        fines = FineService(repos.fines, FlatRateFinePolicy(self._rules.fine_per_day), self._clock)
+        fines = FineService(repos.fines, CappedFinePolicy(self._rules.fine_per_day, self._rules.max_fine), self._clock)
         loans = LoanService(
             repos.loans,
             repos.copies,
