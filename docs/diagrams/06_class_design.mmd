@@ -199,3 +199,10 @@ classDiagram
     note for Clock "Pattern: Dependency Injection. Tests inject a fixed clock stub."
     note for Notifier "Pattern: Dependency Injection. Tests inject a mock to verify calls."
     note for SqliteRepositories "Implements all six repository interfaces (Member, Title, Copy, Loan, Reservation, Fine)."
+
+    class CappedFinePolicy {
+        -rate Decimal
+        -cap Decimal
+        +calculate(days_overdue) Decimal
+    }
+    CappedFinePolicy ..|> FinePolicy

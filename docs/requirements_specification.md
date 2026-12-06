@@ -260,3 +260,7 @@ What I learned and used:
 | Holds order | Hold queue | First in, first out | First in, first out |
 | Fines | Daily calculation, optional closing-day calendar, optional cap | Periodic and at check-in, optional cap | At return, calendar days, no cap in v1 |
 | Fine block | Configurable | Threshold blocks checkout | 5.00 blocks borrowing |
+
+---
+## Change Log (v1.2 - CR-01)
+- **CR-01 (06.12.2026):** Updated **BR-05** and **FR-10** to cap overdue fines at 10.00 per loan (20 overdue days maximum charge). Resolves **OI-04**.
