@@ -3,7 +3,7 @@
 **Student:** Isa Jafarli
 **Group:** M636i
 **Course:** Modern Software Engineering, Individual Project
-**Document version:** 1.0
+**Document version:** 1.1
 
 ---
 
@@ -25,6 +25,8 @@ The library currently tracks books on paper. The LMS replaces this with a comman
 | Reservation | A member's place in the queue for a title that has no available copy. |
 | Fine | A charge for returning a copy after its due date. |
 | Active loan | A loan that has not been returned or declared lost. |
+| Overdue loan | An active loan whose due date is before today. Overdue is derived from dates and is not stored. |
+| Active reservation | A reservation with status WAITING or READY. |
 
 ---
 
@@ -68,7 +70,7 @@ These rules are decisions made by the author (see Section 8, Assumptions). They 
 | BR-05 | The fine is 0.50 per overdue calendar day, calculated when the copy is returned. |
 | BR-06 | A member whose unpaid fines total 5.00 or more cannot borrow. Returning and paying are still allowed. |
 | BR-07 | Reservations for a title are served first-in-first-out. |
-| BR-08 | A member cannot reserve a title for which they hold an active loan, or for which an available copy exists. |
+| BR-08 | A member cannot reserve a title for which they hold an active loan, for which an available copy exists, or for which they already have an active reservation. |
 
 ---
 
@@ -81,7 +83,7 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould, **W**on't (this version).
 | FR-01 | The librarian shall register a member with a name and an e-mail address. | Must | UC-01 |
 | FR-02 | The librarian shall add a title with a given number of copies, each copy receiving a unique barcode. | Must | UC-07 |
 | FR-03 | A user shall search titles by name or author. | Should | UC-07 |
-| FR-04 | The system shall let a member borrow an available copy, subject to BR-02 and BR-06. | Must | UC-02 |
+| FR-04 | The system shall let a member borrow an available copy, or a copy held for that member's ready reservation, subject to BR-02 and BR-06. | Must | UC-02 |
 | FR-05 | The system shall record the return of a copy and make the copy available again. | Must | UC-03 |
 | FR-06 | A member shall be able to renew an active loan, subject to BR-03 and BR-04. | Must | UC-04 |
 | FR-07 | A member shall be able to reserve a title that has no available copy, subject to BR-07 and BR-08. | Must | UC-05 |
@@ -114,7 +116,8 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould, **W**on't (this version).
 - AC-04.3: Given a member with 4 active loans, when the member borrows, then the request succeeds (boundary).
 - AC-04.4: Given a member with unpaid fines of 5.00 or more, when the member borrows, then the request is rejected (BR-06).
 - AC-04.5: Given unpaid fines of 4.50, when the member borrows, then the request succeeds (boundary).
-- AC-04.6: Given a copy that is not AVAILABLE, when the member borrows it, then the request is rejected.
+- AC-04.6: Given a copy that is ON_LOAN, LOST, or HELD for another member, when the member borrows it, then the request is rejected.
+- AC-04.7: Given a copy with status HELD for this member's READY reservation, when the member borrows it, then a loan is created, the copy status becomes ON_LOAN and the reservation status becomes FULFILLED.
 
 **FR-05 Return**
 - AC-05.1: Given an active loan returned on or before its due date, when the copy is returned, then the loan status becomes RETURNED and no fine is created.
@@ -130,6 +133,7 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould, **W**on't (this version).
 - AC-07.1: Given a title with no available copy, when a member reserves it, then a reservation with status WAITING is created at the end of the queue.
 - AC-07.2: Given a title with an available copy, when a member reserves it, then the request is rejected (BR-08).
 - AC-07.3: Given a member who already has an active loan of the title, when reserving it, then the request is rejected (BR-08).
+- AC-07.4: Given a member who already has an active reservation for the title, when reserving it again, then the request is rejected (BR-08).
 
 **FR-09 Hold for first reservation**
 - AC-09.1: Given a title with two waiting reservations, when a copy is returned, then the copy status becomes HELD and the earliest reservation status becomes READY.
@@ -188,6 +192,7 @@ Full descriptions of four use cases are in the models document.
 | A-05 | There is one library branch and one currency. | Multi-branch support is Won't (FR-16). |
 | A-06 | Today's date is provided by a replaceable clock component. | Makes time-dependent rules testable. |
 | A-07 | A member's loan history is kept after return for fine disputes. | Needed for audit. Anonymisation is listed as an open issue. |
+| A-08 | A loan is overdue when today is after its due date. Overdue is computed from dates and never stored. | Avoids a background job and stale data. Fines are charged at return time. |
 
 ## 9. Constraints
 
